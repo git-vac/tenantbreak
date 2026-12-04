@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "Gitea private repository issue",
+  "base_url": "http://127.0.0.1:3000",
+  "identity_check": {"path": "/api/v1/user"},
+  "identities": [
+    {
+      "id": "fixture-owner",
+      "tenant": "fixture-org",
+      "role": "organization owner",
+      "auth": {"type": "headers", "values": {"Authorization": "TB_GITEA_OWNER_AUTH"}},
+      "verify": {
+        "/login": "fixture-owner",
+        "/email": "fixture-owner@example.test",
+        "/is_admin": false
+      }
+    },
+    {
+      "id": "fixture-reader",
+      "tenant": "fixture-org",
+      "role": "Code-only team member",
+      "auth": {"type": "headers", "values": {"Authorization": "TB_GITEA_READER_AUTH"}},
+      "verify": {
+        "/login": "fixture-reader",
+        "/email": "fixture-reader@example.test",
+        "/is_admin": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "id": "release-issue",
+      "label": "Private release checklist issue",
+      "tenant": "fixture-org",
+      "path": "/api/v1/repos/fixture-org/fixture-repo/issues/1",
+      "allow": ["fixture-owner"],
+      "control_identity": "fixture-owner",
+      "match": {
+        "/repository/full_name": "fixture-org/fixture-repo",
+        "/number": 1,
+        "/title": "Fixture release checklist",
+        "/body": "TenantBreak fixture: review the draft release notes."
+      },
+      "leak_match": {
+        "/title": "Fixture release checklist",
+        "/body": "TenantBreak fixture: review the draft release notes."
+      }
+    }
+  ]
+}

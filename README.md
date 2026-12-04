@@ -218,6 +218,8 @@ Configure your CI runner to provide tokens through its secret environment mechan
 
 The repository's [CI workflow](.github/workflows/tests.yml) installs the package and runs real loopback integration tests on Linux and Windows. Lab credentials are generated in memory at runtime and omitted from published examples.
 
+The [Gitea case study](examples/gitea/README.md) runs an access policy against a pinned upstream application with a disposable SQLite instance and a separate, manually triggered CI workflow.
+
 ## Scope and limits
 
 Read tests use explicit GET requests and bearer/header/cookie credentials. Optional pre-run OAuth refresh uses a bounded same-origin POST. Disposable write policies separately support POST/PUT/PATCH/DELETE with independent observations and bounded cleanup. The setup tools extract GET routes from local OpenAPI documents; they do not infer collection semantics, write fixtures, ownership or permissions. The runner does not discover accounts, enumerate IDs or automate browser logins.
