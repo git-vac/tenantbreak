@@ -1,0 +1,39 @@
+name: Gitea case study
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  private-issue-policy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - name: Install TenantBreak
+        run: python -m pip install .
+      - name: Download and verify Gitea 28.4.0
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=gitea-28.4.0-linux-amd64.xz
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            --output "$archive" "https://dl.gitea.com/gitea/28.4.0/$archive"
+          printf '%s  %s\n' '0b60b8efd1c7d948d927ef29e849d7263eb000c3cb2ae5d4303e3ecbdeaaa237' "$archive" | sha256sum --check
+          xz --decompress "$archive"
+          chmod +x "${archive%.xz}"
+      - name: Run private repository access policy
+        run: python examples/gitea/run.py "$RUNNER_TEMP/gitea-28.4.0-linux-amd64" --reports reports/gitea
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: gitea-28.4.0-access-evidence
+          path: |
+            reports/gitea/access.json
+            reports/gitea/access.xml
